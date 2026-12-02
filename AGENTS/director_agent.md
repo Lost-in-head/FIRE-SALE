@@ -27,7 +27,7 @@ The prospector reads `config/prospecting.toml`. CLI flags and environment variab
 Default areas are `brampton` and `prince_edward_county`. Default campaign is `contracting_tree_removal`. `web_design` is the other shipped campaign. Mississauga is an optional city, not a default area.
 
 ## Mail
-`TEST_MODE` defaults to on. Outreach and follow-up then go only to `TEST_RECIPIENT`. Set `TEST_MODE=false` to email the prospect. `DRY_RUN` sends nothing.
+`TEST_MODE` defaults to on. Outreach and follow-up then go only to `TEST_RECIPIENT`. Set `TEST_MODE=false` to email the prospect. A live commercial send also needs `SENDER_NAME`, `SENDER_BUSINESS`, `SENDER_ADDRESS`, and `SENDER_CONTACT`. `DRY_RUN` sends nothing.
 
 ## Canonical source
 Use this document and the implementation in `backend/agents/director_agent.py` as the authority for director behavior.

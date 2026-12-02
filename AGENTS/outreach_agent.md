@@ -35,6 +35,9 @@ Follow-up uses the same rule. A blocked lead is left as it is.
 - uses `BOOKING_LINK` if configured
 - test mode rewrites the SMTP recipient to `TEST_RECIPIENT` and names the intended prospect in the subject and body
 - no message is sent when test mode is on and `TEST_RECIPIENT` is empty
+- every message that is sent gets the CASL footer and unsubscribe headers from `send_email`
+- a live commercial send is refused when `SENDER_NAME`, `SENDER_BUSINESS`, `SENDER_ADDRESS`, or `SENDER_CONTACT` is missing
+- an address or domain on the suppression list is skipped and is not marked contacted
 
 ## Canonical source
 Use this document together with `backend/agents/outreach_agent.py` as the source of truth for outbound outreach behavior.

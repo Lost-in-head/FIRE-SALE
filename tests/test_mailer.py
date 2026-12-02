@@ -1,5 +1,8 @@
 """Test mode redirects every message. SMTP honours host, port, and STARTTLS."""
 
+import tempfile
+from pathlib import Path
+
 import pytest
 
 from agents import mailer
@@ -35,6 +38,10 @@ class _FakeSMTP:
 
 
 def _env(monkeypatch, *, test_mode, recipient="owner@proton.test", starttls="true"):
+    monkeypatch.setenv(
+        "LEADS_DB_PATH",
+        str(Path(tempfile.mkdtemp(prefix="mailer-")) / "leads.sqlite3"),
+    )
     monkeypatch.setenv("TEST_MODE", test_mode)
     if recipient is None:
         monkeypatch.delenv("TEST_RECIPIENT", raising=False)
@@ -46,6 +53,9 @@ def _env(monkeypatch, *, test_mode, recipient="owner@proton.test", starttls="tru
     monkeypatch.setenv("SMTP_PORT", "1025")
     monkeypatch.setenv("SMTP_STARTTLS", starttls)
     monkeypatch.setenv("SENDER_NAME", "Chris")
+    monkeypatch.setenv("SENDER_BUSINESS", "Example Tree Service")
+    monkeypatch.setenv("SENDER_ADDRESS", "123 Main Street, Brampton, ON L6X 1A1")
+    monkeypatch.setenv("SENDER_CONTACT", "chris@example.test")
     monkeypatch.setattr(mailer.smtplib, "SMTP", _FakeSMTP)
 
 

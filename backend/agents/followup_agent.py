@@ -20,8 +20,9 @@ from datetime import datetime, timedelta
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(BASE_DIR / "backend"))
 from agents.casl import cold_email_block_reason  # noqa: E402
-from agents.mailer import assert_outbound_allowed, send_email  # noqa: E402
+from agents.mailer import SuppressedRecipient, assert_outbound_allowed, send_email  # noqa: E402
 from agents.messaging import followup_prompt, parse_json_object  # noqa: E402
+from agents.suppression import suppression_reason  # noqa: E402
 from agents.reply_detector import detect_replies  # noqa: E402
 from db import get_connection, migrate_db  # noqa: E402
 from llm import complete, require_llm  # noqa: E402
@@ -111,7 +112,15 @@ class FollowUpAgent:
                 conn.close()
                 raise
 
-        results = {"sent": 0, "ghosted": 0, "not_due": 0, "errors": 0, "replied": 0, "blocked": 0}
+        results = {
+            "sent": 0,
+            "ghosted": 0,
+            "not_due": 0,
+            "errors": 0,
+            "replied": 0,
+            "blocked": 0,
+            "suppressed": 0,
+        }
 
         for lead in leads:
             lead_id    = lead["id"]
@@ -122,6 +131,18 @@ class FollowUpAgent:
             if (lead["email"] or "").strip().casefold() in replied_now:
                 results["replied"] += 1
                 continue
+
+            address = (lead["email"] or "").strip()
+            if address:
+                suppressed = suppression_reason(address)
+                if suppressed:
+                    log.info(
+                        "%s Follow-up skipped — recipient is suppressed (%s). No email sent.",
+                        label,
+                        suppressed,
+                    )
+                    results["suppressed"] += 1
+                    continue
 
             if not _is_eligible(lead):
                 results["not_due"] += 1
@@ -170,6 +191,9 @@ class FollowUpAgent:
                 if new_status == "ghosted":
                     results["ghosted"] += 1
 
+            except SuppressedRecipient as exc:
+                log.info("%s Follow-up skipped — %s", label, exc)
+                results["suppressed"] += 1
             except Exception as exc:
                 log.error("%s Failed: %s", label, exc)
                 results["errors"] += 1

@@ -17,9 +17,15 @@ DB_PATH  = os.getenv("LEADS_DB_PATH", str(BASE_DIR / "data" / "fire_sale_leads.s
 log = logging.getLogger(__name__)
 
 
+def database_path() -> str:
+    """Resolve the sqlite file at call time so tests can point LEADS_DB_PATH elsewhere."""
+    return os.getenv("LEADS_DB_PATH", str(BASE_DIR / "data" / "fire_sale_leads.sqlite3"))
+
+
 def get_connection() -> sqlite3.Connection:
-    Path(DB_PATH).parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
+    path = database_path()
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path)
     conn.execute("PRAGMA journal_mode=WAL")   # safer for concurrent access
     return conn
 
@@ -124,6 +130,19 @@ def migrate_db(conn: sqlite3.Connection) -> None:
         WHERE source IS NOT NULL AND source_id IS NOT NULL
     """)
 
+    # CASL opt-out. kind is "email" or "domain". value is stored casefolded.
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS suppressions (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            kind        TEXT NOT NULL,
+            value       TEXT NOT NULL,
+            reason      TEXT,
+            source      TEXT,
+            created_at  TEXT NOT NULL,
+            UNIQUE(kind, value)
+        )
+    """)
+
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS alerts (
             id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -155,5 +174,5 @@ def checkpoint_db() -> None:
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     init_db()
-    print(f"Database initialised at: {DB_PATH}")
+    print(f"Database initialised at: {database_path()}")
     

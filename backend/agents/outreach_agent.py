@@ -19,8 +19,9 @@ from datetime import datetime
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(BASE_DIR / "backend"))
 from agents.casl import cold_email_block_reason  # noqa: E402
-from agents.mailer import assert_outbound_allowed, send_email  # noqa: E402
+from agents.mailer import SuppressedRecipient, assert_outbound_allowed, send_email  # noqa: E402
 from agents.messaging import outreach_prompt, parse_json_object  # noqa: E402
+from agents.suppression import suppression_reason  # noqa: E402
 from db import get_connection, migrate_db  # noqa: E402
 from llm import complete, require_llm  # noqa: E402
 
@@ -77,7 +78,7 @@ class OutreachAgent:
                 conn.close()
                 raise
 
-        results = {"sent": 0, "errors": 0, "skipped": 0, "blocked": 0}
+        results = {"sent": 0, "errors": 0, "skipped": 0, "blocked": 0, "suppressed": 0}
 
         for lead in leads:
             lead_id = lead["id"]
@@ -91,6 +92,11 @@ class OutreachAgent:
             if not (lead["email"] or "").strip():
                 log.info("%s No email — left for a later contact channel.", label)
                 results["skipped"] += 1
+                continue
+            suppressed = suppression_reason(lead["email"])
+            if suppressed:
+                log.info("%s Skipped — recipient is suppressed (%s). No email sent.", label, suppressed)
+                results["suppressed"] += 1
                 continue
 
             try:
@@ -121,6 +127,9 @@ class OutreachAgent:
 
                 results["sent"] += 1
 
+            except SuppressedRecipient as exc:
+                log.info("%s Skipped — %s", label, exc)
+                results["suppressed"] += 1
             except Exception as exc:
                 log.error("%s Failed: %s", label, exc)
                 results["errors"] += 1
