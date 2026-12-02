@@ -213,6 +213,7 @@ def _notify(alerts: list[dict], outcome: SourceOutcome) -> None:
             body,
             lead_name="owner",
             business=business or "weather alert",
+            commercial=False,
         )
 
     try:

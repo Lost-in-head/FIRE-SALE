@@ -2,7 +2,7 @@
 
 Outbound prospecting and follow-up for two services the owner sells directly: contracting and tree removal, and website design for independent local businesses.
 
-The first runs stay in test mode. Mail is redirected to the owner's own address. Prospects are not emailed until `TEST_MODE` is explicitly turned off.
+The first runs stay in test mode. Mail is redirected to the owner's own address. Prospects are not emailed until `TEST_MODE` is explicitly turned off. Commercial messages include a CASL sender footer and an unsubscribe line. See [CASL compliance](docs/casl-compliance.md).
 
 ## System shape
 - `backend/db.py` — database and schema migration

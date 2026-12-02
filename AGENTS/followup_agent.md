@@ -12,7 +12,9 @@ Implementation: `backend/agents/followup_agent.py`
 - `follow_up_count < 3`
 - not already marked `replied`
 
-Before sending, the agent checks IMAP when `IMAP_HOST`, `IMAP_USER`, and `IMAP_PASSWORD` are set. A matching From address sets status to `replied` and stops the sequence. If IMAP is unset or the mailbox cannot be read, the run continues and `backend/status_update.py --status replied` remains the manual path. The same check is the `replies` director stage.
+Before sending, the agent checks IMAP when `IMAP_HOST`, `IMAP_USER`, and `IMAP_PASSWORD` are set. A matching From address sets status to `replied` and stops the sequence. A reply that asks to unsubscribe, opt out, or stop is also added to the suppression list immediately. If IMAP is unset or the mailbox cannot be read, the run continues and `backend/status_update.py --status replied` remains the manual path for an ordinary reply. `python backend/suppress.py add --email ...` is the manual path for an opt-out. The same check is the `replies` director stage.
+
+A suppressed address is not emailed, even when the lead is still `contacted`. The send uses the same CASL footer as outreach.
 
 ## Cadence
 1. Touch 1 — 24 hours after first outreach

@@ -101,6 +101,10 @@ jobs:
           EMAIL_ADDRESS:       ${{ secrets.EMAIL_ADDRESS }}
           EMAIL_APP_PASSWORD:  ${{ secrets.EMAIL_APP_PASSWORD }}
           SENDER_NAME:         ${{ secrets.SENDER_NAME }}
+          SENDER_BUSINESS:     ${{ vars.SENDER_BUSINESS }}
+          SENDER_ADDRESS:      ${{ vars.SENDER_ADDRESS }}
+          SENDER_CONTACT:      ${{ vars.SENDER_CONTACT }}
+          UNSUBSCRIBE_URL:     ${{ vars.UNSUBSCRIBE_URL }}
           BOOKING_LINK:        ${{ secrets.BOOKING_LINK }}
           SMTP_HOST:           ${{ vars.SMTP_HOST }}
           SMTP_PORT:           ${{ vars.SMTP_PORT || '587' }}
@@ -132,6 +136,9 @@ jobs:
               echo "TEST_MODE is explicitly off. Prospects can be emailed when SMTP is configured."
               if [ -z "${EMAIL_ADDRESS}" ] || [ -z "${EMAIL_APP_PASSWORD}" ] || [ -z "${SMTP_HOST}" ]; then
                 echo "::warning::TEST_MODE is off but email settings are incomplete. Email stages will skip."
+              fi
+              if [ -z "${SENDER_NAME}" ] || [ -z "${SENDER_BUSINESS}" ] || [ -z "${SENDER_ADDRESS}" ] || [ -z "${SENDER_CONTACT}" ]; then
+                echo "::warning::Commercial email identification is incomplete (SENDER_NAME, SENDER_BUSINESS, SENDER_ADDRESS, SENDER_CONTACT). Live sends will be refused."
               fi
               ;;
             *)

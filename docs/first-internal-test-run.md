@@ -17,7 +17,7 @@ Add these on the repository before the first scheduled or manual run. Secrets ho
 | `TEST_RECIPIENT` | Yes | Your own mailbox. This is the only address that receives mail while test mode is on. |
 | `EMAIL_ADDRESS` | Yes, to actually deliver the test copy | The Proton address the message is sent from. |
 | `EMAIL_APP_PASSWORD` | Yes, to actually deliver the test copy | Proton Mail Bridge password, or a Proton SMTP submission token. |
-| `SENDER_NAME` | Optional | Name in the From header. Defaults to Chris. |
+| `SENDER_NAME` | Optional in test mode | Name in the From header and in the CASL footer. Defaults to Chris in the From header only. A live commercial send is refused when this is empty. |
 | `BOOKING_LINK` | Optional | Included in the prompt when set. |
 | `IMAP_USER` | Optional | Mailbox login for reply detection. Leave empty to skip IMAP. |
 | `IMAP_PASSWORD` | Optional | Mailbox password or Bridge password. |
@@ -27,6 +27,10 @@ Add these on the repository before the first scheduled or manual run. Secrets ho
 | Name | First-run value | Notes |
 | --- | --- | --- |
 | `TEST_MODE` | leave unset, or `true` | Set to `false` only when you mean to email prospects. The workflow forces test mode back on for any other value. |
+| `SENDER_BUSINESS` | your business name | Printed in the CASL footer. Required before a live commercial send. Optional while test mode is on. |
+| `SENDER_ADDRESS` | a postal address | Street, city, province, and postal code. Required before a live commercial send. |
+| `SENDER_CONTACT` | an email or phone | A way to reach you, besides the message itself. Required before a live commercial send. |
+| `UNSUBSCRIBE_URL` | leave unset | Optional https address for one-click unsubscribe. Leave it empty. There is no hosted endpoint. |
 | `SMTP_HOST` | `127.0.0.1` for Bridge on a machine you control, or `smtp.protonmail.ch` for a submission token | There is no Gmail default. |
 | `SMTP_PORT` | `1025` for Bridge, `587` for Proton submission | Defaults to 587 when unset. |
 | `SMTP_STARTTLS` | `true` | Set `false` only if the Bridge port does not use STARTTLS. |
@@ -76,7 +80,9 @@ Clear `LLM_PROVIDER` to go back to Haiku.
 
 GitHub Actions cannot reach Proton Mail Bridge on your laptop. For a run inside Actions, use Proton SMTP submission (`smtp.protonmail.ch`, port 587, STARTTLS) and, if you want reply detection there, Proton IMAP. Use the Bridge when you run the pipeline on your own machine.
 
-The scheduled job does not send to real prospects unless `TEST_MODE` is exactly `false`, `0`, `off`, or `no` and the mailbox settings are present. A manual run with "Dry run" checked never sends.
+The scheduled job does not send to real prospects unless `TEST_MODE` is exactly `false`, `0`, `off`, or `no` and the mailbox settings are present. A live commercial send also needs `SENDER_NAME`, `SENDER_BUSINESS`, `SENDER_ADDRESS`, and `SENDER_CONTACT`. If any of those are missing, the send is refused and the log says which ones. Test mode does not wait for them. A manual run with "Dry run" checked never sends.
+
+Every message that does send, including a test-mode copy, carries a sender footer and an unsubscribe line. See [CASL compliance](casl-compliance.md).
 
 The lead database is restored from the newest `fire-sale-db-<os>-<run id>` cache and saved again under the current run id. An older cache key without a run id is not used.
 
